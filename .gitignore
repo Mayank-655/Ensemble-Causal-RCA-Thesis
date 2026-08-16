@@ -224,4 +224,20 @@ output
 logparser/config.json
 logbatcher/config.json
 .venv-torai/
-data
+# Ignore dataset contents, but allow data/splits to be tracked (Git cannot
+# re-include files under a fully-ignored parent directory named "data").
+data/*
+!data/splits/
+!data/splits/**
+
+# --- Thesis: track experiment outputs (override earlier bare "results") ---
+!results/
+!results/**
+!results/**/*.csv
+!results/**/*.md
+!results/**/*.json
+!results/**/*.txt
+!results/**/*.log
+
+# Third-party clone — not part of the thesis source tree
+CausalRCA_code/

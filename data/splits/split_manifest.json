@@ -1,0 +1,72 @@
+{
+  "seed": 42,
+  "val_fraction": 0.7,
+  "n_folds": 5,
+  "stratify_by": "system|fault",
+  "n_total": 375,
+  "n_validation": 262,
+  "n_test": 113,
+  "validation_by_system": {
+    "RE1-OB": 87,
+    "RE1-SS": 88,
+    "RE1-TT": 87
+  },
+  "test_by_system": {
+    "RE1-OB": 38,
+    "RE1-SS": 37,
+    "RE1-TT": 38
+  },
+  "validation_by_fault": {
+    "cpu": 53,
+    "delay": 52,
+    "disk": 52,
+    "loss": 53,
+    "mem": 52
+  },
+  "test_by_fault": {
+    "cpu": 22,
+    "delay": 23,
+    "disk": 23,
+    "loss": 22,
+    "mem": 23
+  },
+  "validation_by_stratum": {
+    "RE1-OB|cpu": 18,
+    "RE1-OB|delay": 17,
+    "RE1-OB|disk": 18,
+    "RE1-OB|loss": 17,
+    "RE1-OB|mem": 17,
+    "RE1-SS|cpu": 18,
+    "RE1-SS|delay": 17,
+    "RE1-SS|disk": 17,
+    "RE1-SS|loss": 18,
+    "RE1-SS|mem": 18,
+    "RE1-TT|cpu": 17,
+    "RE1-TT|delay": 18,
+    "RE1-TT|disk": 17,
+    "RE1-TT|loss": 18,
+    "RE1-TT|mem": 17
+  },
+  "test_by_stratum": {
+    "RE1-OB|cpu": 7,
+    "RE1-OB|delay": 8,
+    "RE1-OB|disk": 7,
+    "RE1-OB|loss": 8,
+    "RE1-OB|mem": 8,
+    "RE1-SS|cpu": 7,
+    "RE1-SS|delay": 8,
+    "RE1-SS|disk": 8,
+    "RE1-SS|loss": 7,
+    "RE1-SS|mem": 7,
+    "RE1-TT|cpu": 8,
+    "RE1-TT|delay": 7,
+    "RE1-TT|disk": 8,
+    "RE1-TT|loss": 7,
+    "RE1-TT|mem": 8
+  },
+  "paths": {
+    "validation_ids": "data/splits/validation_ids.txt",
+    "test_ids": "data/splits/test_ids.txt",
+    "validation_folds": "data/splits/validation_folds.json"
+  }
+}

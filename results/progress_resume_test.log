@@ -1,0 +1,6 @@
+[2026-07-28T02:18:13Z] START cases=1 algorithms=['pc', 'lingam', 'granger'] already_complete_cases=0/1 force=False
+[2026-07-28T02:18:22Z] CASE 1/1 id=RE1-OB/adservice_cpu/1 split=validation statuses={pc:written, lingam:written, granger:written} case_s=9.4 complete_cases=1/1
+[2026-07-28T02:18:22Z] END complete_cases=1/1
+[2026-07-28T02:18:25Z] START cases=2 algorithms=['pc', 'lingam', 'granger'] already_complete_cases=1/2 force=False
+[2026-07-28T02:18:36Z] CASE 2/2 id=RE1-OB/adservice_cpu/4 split=validation statuses={pc:written, lingam:written, granger:written} case_s=10.6 complete_cases=2/2
+[2026-07-28T02:18:36Z] END complete_cases=2/2
