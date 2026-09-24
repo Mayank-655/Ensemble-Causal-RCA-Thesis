@@ -6,7 +6,7 @@
   "root_fault": "cpu",
   "algorithm": "lingam",
   "n_nodes": 21,
-  "runtime_seconds": 0.5886980999985099,
+  "runtime_seconds": 4.413923899999645,
   "ranked_metrics": [
     "carts_cpu",
     "orders_latency",
@@ -50,5 +50,5 @@
   "hit_at_3": 1,
   "hit_at_5": 1,
   "notes": "",
-  "saved_at_utc": "2026-07-28T02:31:01.495434+00:00"
+  "saved_at_utc": "2026-08-16T15:18:12.567681+00:00"
 }

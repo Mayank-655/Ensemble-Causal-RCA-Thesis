@@ -6,7 +6,7 @@
   "root_fault": "cpu",
   "algorithm": "granger",
   "n_nodes": 114,
-  "runtime_seconds": 26.702899399999296,
+  "runtime_seconds": 30.426329599999008,
   "ranked_metrics": [
     "ts-travel2-service_latency",
     "ts-basic-service_cpu",
@@ -179,5 +179,5 @@
   "hit_at_3": 0,
   "hit_at_5": 0,
   "notes": "",
-  "saved_at_utc": "2026-07-28T02:38:43.419562+00:00"
+  "saved_at_utc": "2026-08-16T15:24:06.500884+00:00"
 }

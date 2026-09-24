@@ -20,7 +20,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.evaluation.topk import ScoreBoard
-from src.preprocessing.splits import load_split_ids
+from src.preprocessing.splits import (
+    load_combined_split_ids,
+    load_re2_split_ids,
+    load_split_ids,
+)
 
 
 def load_validation_results(raw_dir: Path, val_ids: set) -> List[dict]:
@@ -49,9 +53,21 @@ def main() -> None:
     parser.add_argument("--raw-dir", type=str, default="results/raw")
     parser.add_argument("--splits-dir", type=str, default="data/splits")
     parser.add_argument("--out-dir", type=str, default="results/validation_summary")
+    parser.add_argument(
+        "--pool",
+        choices=("re1", "re2", "combined"),
+        default="re1",
+        help="Which validation ID list to summarize (default: re1)",
+    )
     args = parser.parse_args()
 
-    val_ids, test_ids = load_split_ids(Path(args.splits_dir))
+    splits_dir = Path(args.splits_dir)
+    if args.pool == "re2":
+        val_ids, test_ids = load_re2_split_ids(splits_dir)
+    elif args.pool == "combined":
+        val_ids, test_ids = load_combined_split_ids(splits_dir)
+    else:
+        val_ids, test_ids = load_split_ids(splits_dir)
     val_set = set(val_ids)
     rows = load_validation_results(Path(args.raw_dir), val_set)
 

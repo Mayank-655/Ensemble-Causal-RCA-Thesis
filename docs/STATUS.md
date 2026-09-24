@@ -1,35 +1,30 @@
 # Project Status
 
-**Last updated:** 2026-07-28
+**Last updated:** 2026-09-24
 
 ## Research question
-Does an ensemble of PC, LiNGAM, and Granger (weighted voting primary; rank averaging ablation) improve root-cause localization accuracy over any single algorithm on RCAEval RE1?
 
-## Current status
-**Baseline run COMPLETE (375/375).** Raw results in `results/raw/` (1125 JSON files).
-Completion archive in `results/logs/`. Validation-only summary in `results/validation_summary/`.
-Test-set results saved but **not analyzed**. Next: ensemble weight search on validation folds.
+Does an ensemble of PC, LiNGAM, and Granger (fixed-weight primary; conditional and Borda as comparisons) improve root-cause localization on RCAEval metric-only cases (RE1 + RE2)?
 
-## Pipeline progress
-| Phase | Description | Status |
-|-------|-------------|--------|
-| 0 | Scaffold + locked decisions | Done |
-| 1 | Load and inspect RCAEval RE1 | Done |
-| 2 | Preprocessing module (service-level) | Done |
-| 3 | EDA | Not started |
-| 4 | Baseline algorithms (PC, LiNGAM, Granger) | **Done (375/375)** |
-| 5 | Baseline comparison tables | **Done (validation-only)** |
-| 6 | Ensemble module (novel contribution) | Not started |
-| 7 | Final evaluation + significance | Not started (test locked) |
-| 8 | Error analysis / case studies | Not started |
+## Current status — **main evaluation complete**
 
-## Phase 1 findings (short)
-- Layout: `data/RE1/{RE1-OB,RE1-SS,RE1-TT}/{service}_{fault}/{1..5}/{data.csv,inject_time.txt}`
-- 125 cases × 3 systems = **375**; all CSV
-- Native granularity ≈ **1.0s** (not 2s)
-- RCAEval default window = 600 rows/side (`length=20` with `*60//2`) ≈ **10 min** wall-clock at 1s
-- Column width varies a lot (OB ~50 cols sample; SS ~400; TT ~1200) — column selection will matter later
-- Inventory written to `results/re1_inventory.csv`
+| Milestone | Status |
+|-----------|--------|
+| RE1 baselines (375 × 3 algos) | Done — `results/raw/` |
+| RE2 baselines (270 × 3 algos) | Done — `results/progress_re2.log` |
+| RE1 + RE2 validation summaries | Done — `docs/BASELINE_RESULTS.md`, `docs/RE2_BASELINE_RESULTS.md` |
+| Combined ensemble CV (n=451) | Done — `docs/ENSEMBLE_CV_RESULTS_COMBINED.md` |
+| Socket ablation | Done — `results/ensemble_cv_socket_ablation.json` |
+| Primary method locked (fixed weights) | Done — `docs/DECISIONS.md` (2026-09-01) |
+| Final combined test (n=194, one shot) | Done — `docs/ENSEMBLE_TEST_RESULTS.md` |
+| Advisor formalization / stats extract | Done — `docs/ADVISOR_GROUP_B_C.md` |
+| RE3 robustness (optional) | Not started |
+| Thesis PDF in repo | Out of scope — see `docs/THESIS_INDEX.md` |
+
+## Professor / reviewer entry point
+
+Start here: **[`docs/THESIS_INDEX.md`](THESIS_INDEX.md)**
 
 ## Locked decisions
-See [DECISIONS.md](DECISIONS.md).
+
+See [`DECISIONS.md`](DECISIONS.md).

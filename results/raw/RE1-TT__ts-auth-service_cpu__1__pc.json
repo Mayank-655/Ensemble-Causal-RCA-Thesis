@@ -6,7 +6,7 @@
   "root_fault": "cpu",
   "algorithm": "pc",
   "n_nodes": 114,
-  "runtime_seconds": 75.01987210000152,
+  "runtime_seconds": 204.53672649999862,
   "ranked_metrics": [
     "ts-config-service_latency",
     "ts-travel-plan-service_cpu",
@@ -179,5 +179,5 @@
   "hit_at_3": 0,
   "hit_at_5": 0,
   "notes": "",
-  "saved_at_utc": "2026-07-28T02:36:30.456789+00:00"
+  "saved_at_utc": "2026-08-16T15:21:42.071437+00:00"
 }

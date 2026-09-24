@@ -1,8 +1,13 @@
 """
-Ensemble combination of ranked root-cause lists.
-
-Primary: weighted voting.
-Ablation: simple rank averaging (Borda-style).
-
-This package is the core novel contribution of the thesis.
+Ensemble package: weighted voting (primary) and rank averaging (ablation).
 """
+
+from .combine import borda_combine, weighted_reciprocal_rank_combine
+from .weights import ConditionalWeightModel, FixedWeightModel
+
+__all__ = [
+    "borda_combine",
+    "weighted_reciprocal_rank_combine",
+    "ConditionalWeightModel",
+    "FixedWeightModel",
+]

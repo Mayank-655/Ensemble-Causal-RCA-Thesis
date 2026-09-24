@@ -1,147 +1,30 @@
 """
-Load and inventory RCAEval RE1 failure cases.
+RE1 case discovery — thin wrapper over the shared loader.
 
-Phase 1 goal: discover on-disk layout, count cases per system/fault,
-and print enough structure that later preprocessing can rely on it.
+Kept for backward compatibility with existing scripts and imports.
 """
 
 from __future__ import annotations
 
-import json
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List
 
 import pandas as pd
 
-
-# RE1 systems as they appear after download_re1*_dataset().
-RE1_SYSTEMS = ("RE1-OB", "RE1-SS", "RE1-TT")
-SYSTEM_LABELS = {
-    "RE1-OB": "Online Boutique",
-    "RE1-SS": "Sock Shop",
-    "RE1-TT": "Train Ticket",
-}
-
-
-@dataclass
-class CasePaths:
-    """Filesystem pointers for a single RE1 failure case."""
-
-    system: str
-    case_dir: Path
-    inject_time_path: Path
-    metrics_path: Path
-    metrics_format: str  # 'csv' | 'json'
-
-
-def _find_metrics_file(case_dir: Path) -> Optional[Tuple[Path, str]]:
-    """
-    Locate the metrics file for a case.
-
-    Why: RCAEval has shipped more than one on-disk layout over time
-    (data.csv / simple_metrics.csv / metrics.json). We probe in a stable order
-    and record which format we found so loaders stay explicit.
-    """
-    candidates = [
-        (case_dir / "data.csv", "csv"),
-        (case_dir / "simple_metrics.csv", "csv"),
-        (case_dir / "metrics.csv", "csv"),
-        (case_dir / "metrics.json", "json"),
-    ]
-    for path, fmt in candidates:
-        if path.exists():
-            return path, fmt
-    return None
+from .load_cases import (
+    RE1_SYSTEMS,
+    SYSTEM_LABELS,
+    CasePaths,
+    discover_cases as _discover_cases,
+    infer_native_granularity_seconds,
+    load_metrics,
+    read_inject_time,
+)
 
 
 def discover_cases(data_root: Path) -> List[CasePaths]:
-    """
-    Walk ``data_root`` and return every RE1 case that has inject_time + metrics.
-
-    Prints progress so Phase 1 inspection is easy to sanity-check by eye.
-    """
-    data_root = Path(data_root)
-    cases: List[CasePaths] = []
-
-    if not data_root.exists():
-        print(f"[discover] data_root does not exist yet: {data_root.resolve()}")
-        return cases
-
-    for system in RE1_SYSTEMS:
-        system_dir = data_root / system
-        if not system_dir.exists():
-            print(f"[discover] missing system folder: {system_dir}")
-            continue
-
-        # Case dirs are nested; inject_time.txt is the reliable leaf marker.
-        inject_files = sorted(system_dir.rglob("inject_time.txt"))
-        print(f"[discover] {system} ({SYSTEM_LABELS[system]}): "
-              f"{len(inject_files)} inject_time.txt files under {system_dir}")
-
-        for inject_path in inject_files:
-            case_dir = inject_path.parent
-            found = _find_metrics_file(case_dir)
-            if found is None:
-                print(f"[discover] WARNING: no metrics file in {case_dir}")
-                continue
-            metrics_path, metrics_format = found
-            cases.append(
-                CasePaths(
-                    system=system,
-                    case_dir=case_dir,
-                    inject_time_path=inject_path,
-                    metrics_path=metrics_path,
-                    metrics_format=metrics_format,
-                )
-            )
-
-    print(f"[discover] total usable cases: {len(cases)}")
-    return cases
-
-
-def read_inject_time(path: Path) -> int:
-    """Read the fault-injection Unix timestamp from inject_time.txt."""
-    text = path.read_text(encoding="utf-8").strip().splitlines()[0].strip()
-    return int(text)
-
-
-def load_metrics(case: CasePaths) -> pd.DataFrame:
-    """
-    Load metrics for one case into a DataFrame with a ``time`` column.
-
-    Why a dedicated loader: JSON vs CSV layouts differ; centralizing this
-    keeps preprocessing free of format branching.
-    """
-    if case.metrics_format == "csv":
-        df = pd.read_csv(case.metrics_path)
-    elif case.metrics_format == "json":
-        raw: Any = json.loads(case.metrics_path.read_text(encoding="utf-8"))
-        df = pd.DataFrame(raw)
-    else:
-        raise ValueError(f"Unknown metrics format: {case.metrics_format}")
-
-    if "time" not in df.columns and "Time" in df.columns:
-        df = df.rename(columns={"Time": "time"})
-    if "time" not in df.columns:
-        raise ValueError(f"No time column in {case.metrics_path}")
-    return df
-
-
-def infer_native_granularity_seconds(df: pd.DataFrame, n_diffs: int = 50) -> Optional[float]:
-    """
-    Estimate sampling interval from consecutive ``time`` differences.
-
-    Returns median delta in seconds, or None if not enough points.
-    """
-    if len(df) < 3 or "time" not in df.columns:
-        return None
-    times = df["time"].astype(float).sort_values().to_numpy()
-    diffs = times[1 : 1 + n_diffs] - times[:n_diffs]
-    diffs = diffs[diffs > 0]
-    if len(diffs) == 0:
-        return None
-    return float(pd.Series(diffs).median())
+    """Discover RE1 cases under ``data_root`` (default layout)."""
+    return _discover_cases(data_root, systems=RE1_SYSTEMS, exclude_case_dir_names=frozenset())
 
 
 def parse_case_name(case: CasePaths) -> Dict[str, str]:

@@ -1,0 +1,83 @@
+{
+  "dataset": "RE2",
+  "seed": 42,
+  "val_fraction": 0.7,
+  "stratify_by": "system|fault",
+  "excluded_case_dirs": [
+    "multi-source-data"
+  ],
+  "n_total": 270,
+  "n_validation": 189,
+  "n_test": 81,
+  "validation_by_system": {
+    "RE2-OB": 64,
+    "RE2-SS": 62,
+    "RE2-TT": 63
+  },
+  "test_by_system": {
+    "RE2-OB": 26,
+    "RE2-SS": 28,
+    "RE2-TT": 27
+  },
+  "validation_by_fault": {
+    "cpu": 31,
+    "delay": 32,
+    "disk": 31,
+    "loss": 32,
+    "mem": 31,
+    "socket": 32
+  },
+  "test_by_fault": {
+    "cpu": 14,
+    "delay": 13,
+    "disk": 14,
+    "loss": 13,
+    "mem": 14,
+    "socket": 13
+  },
+  "validation_by_stratum": {
+    "RE2-OB|cpu": 11,
+    "RE2-OB|delay": 11,
+    "RE2-OB|disk": 10,
+    "RE2-OB|loss": 11,
+    "RE2-OB|mem": 10,
+    "RE2-OB|socket": 11,
+    "RE2-SS|cpu": 10,
+    "RE2-SS|delay": 10,
+    "RE2-SS|disk": 11,
+    "RE2-SS|loss": 10,
+    "RE2-SS|mem": 10,
+    "RE2-SS|socket": 11,
+    "RE2-TT|cpu": 10,
+    "RE2-TT|delay": 11,
+    "RE2-TT|disk": 10,
+    "RE2-TT|loss": 11,
+    "RE2-TT|mem": 11,
+    "RE2-TT|socket": 10
+  },
+  "test_by_stratum": {
+    "RE2-OB|cpu": 4,
+    "RE2-OB|delay": 4,
+    "RE2-OB|disk": 5,
+    "RE2-OB|loss": 4,
+    "RE2-OB|mem": 5,
+    "RE2-OB|socket": 4,
+    "RE2-SS|cpu": 5,
+    "RE2-SS|delay": 5,
+    "RE2-SS|disk": 4,
+    "RE2-SS|loss": 5,
+    "RE2-SS|mem": 5,
+    "RE2-SS|socket": 4,
+    "RE2-TT|cpu": 5,
+    "RE2-TT|delay": 4,
+    "RE2-TT|disk": 5,
+    "RE2-TT|loss": 4,
+    "RE2-TT|mem": 4,
+    "RE2-TT|socket": 5
+  },
+  "paths": {
+    "validation_ids": "data/splits/re2_validation_ids.txt",
+    "test_ids": "data/splits/re2_test_ids.txt"
+  },
+  "note": "Independent split from RE1. RE1 validation/test IDs were never reshuffled or reused."
+}

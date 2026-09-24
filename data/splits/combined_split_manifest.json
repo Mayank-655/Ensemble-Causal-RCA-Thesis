@@ -1,0 +1,33 @@
+{
+  "seed": 42,
+  "n_folds": 5,
+  "stratify_by": "system|fault",
+  "re1_validation": 262,
+  "re1_test": 113,
+  "re2_validation": 189,
+  "re2_test": 81,
+  "n_combined_validation": 451,
+  "n_combined_test": 194,
+  "combined_validation_by_system": {
+    "RE1-OB": 87,
+    "RE1-SS": 88,
+    "RE1-TT": 87,
+    "RE2-OB": 64,
+    "RE2-SS": 62,
+    "RE2-TT": 63
+  },
+  "combined_validation_by_fault": {
+    "cpu": 84,
+    "delay": 84,
+    "disk": 83,
+    "loss": 85,
+    "mem": 83,
+    "socket": 32
+  },
+  "paths": {
+    "combined_validation_ids": "data/splits/combined_validation_ids.txt",
+    "combined_test_ids": "data/splits/combined_test_ids.txt",
+    "combined_validation_folds": "data/splits/combined_validation_folds.json"
+  },
+  "analysis_rule": "Ensemble weight search and CV use combined_validation only. Combined test (RE1 test + RE2 test) is locked until one final evaluation."
+}

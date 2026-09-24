@@ -23,12 +23,14 @@ if str(ROOT) not in sys.path:
 from src.algorithms import ALGORITHMS
 from src.evaluation.topk import hit_at_k
 from src.preprocessing.config import PreprocessConfig
-from src.preprocessing.load_re1 import CasePaths, discover_cases
+from src.preprocessing.load_cases import RE2_SYSTEMS, CasePaths, discover_cases as discover_dataset_cases
+from src.preprocessing.load_re1 import discover_cases as discover_re1_cases
 from src.preprocessing.pipeline import prepare_case
 from src.preprocessing.splits import (
     case_id_from_paths,
     case_id_to_safe_stem,
     create_splits,
+    load_re2_split_ids,
     load_split_ids,
     split_membership,
 )
@@ -68,10 +70,14 @@ def write_result(path: Path, payload: dict) -> None:
     tmp.replace(path)
 
 
-def index_cases(data_root: Path) -> Dict[str, CasePaths]:
+def index_cases(data_root: Path, dataset: str) -> Dict[str, CasePaths]:
     """Map case_id -> CasePaths."""
     out: Dict[str, CasePaths] = {}
-    for case in discover_cases(data_root):
+    if dataset == "re2":
+        cases = discover_dataset_cases(data_root, systems=RE2_SYSTEMS)
+    else:
+        cases = discover_re1_cases(data_root)
+    for case in cases:
         cid = case_id_from_paths(case, data_root)
         out[cid] = case
     return out
@@ -133,8 +139,15 @@ def run_one_algorithm(
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
-    parser = argparse.ArgumentParser(description="RE1 baselines with checkpointing")
-    parser.add_argument("--data-root", type=str, default="data/RE1")
+    parser = argparse.ArgumentParser(description="Baseline runner with checkpointing")
+    parser.add_argument(
+        "--dataset",
+        type=str,
+        choices=("re1", "re2"),
+        default="re1",
+        help="Benchmark suite (default: re1)",
+    )
+    parser.add_argument("--data-root", type=str, default=None)
     parser.add_argument("--splits-dir", type=str, default="data/splits")
     parser.add_argument("--raw-dir", type=str, default="results/raw")
     parser.add_argument("--progress-log", type=str, default="results/progress.log")
@@ -161,22 +174,28 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         "--ensure-splits",
         action="store_true",
         default=True,
-        help="Create splits if missing (default: true)",
+        help="Create RE1 splits if missing (RE2: no-op; use create_expansion_splits.py)",
     )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
-    data_root = Path(args.data_root)
+    dataset = args.dataset
+    data_root = Path(args.data_root or ("data/RE2" if dataset == "re2" else "data/RE1"))
     splits_dir = Path(args.splits_dir)
     raw_dir = Path(args.raw_dir)
     progress_path = Path(args.progress_log)
     algorithms = [a.strip() for a in args.algorithms.split(",") if a.strip()]
 
-    create_splits(data_root=data_root, splits_dir=splits_dir, force=False)
-    val_ids, test_ids = load_split_ids(splits_dir)
+    if dataset == "re1" and args.ensure_splits:
+        create_splits(data_root=data_root, splits_dir=splits_dir, force=False)
+        val_ids, test_ids = load_split_ids(splits_dir)
+    elif dataset == "re2":
+        val_ids, test_ids = load_re2_split_ids(splits_dir)
+    else:
+        val_ids, test_ids = load_split_ids(splits_dir)
     membership = {cid: "validation" for cid in val_ids}
     membership.update({cid: "test" for cid in test_ids})
 
-    by_id = index_cases(data_root)
+    by_id = index_cases(data_root, dataset)
     if args.case_ids:
         ordered_ids = [c.strip() for c in args.case_ids.split(",") if c.strip()]
     else:
@@ -189,11 +208,11 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     already = count_completed(raw_dir, ordered_ids, algorithms)
     append_progress(
         progress_path,
-        f"START cases={total_cases} algorithms={algorithms} "
+        f"START dataset={dataset} cases={total_cases} algorithms={algorithms} "
         f"already_complete_cases={already}/{total_cases} force={args.force}",
     )
     print(
-        f"[run] cases={total_cases} algos={algorithms} "
+        f"[run] dataset={dataset} cases={total_cases} algos={algorithms} "
         f"already_complete={already}/{total_cases} raw_dir={raw_dir}"
     )
 
