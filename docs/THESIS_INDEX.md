@@ -14,6 +14,7 @@ This repo is a **thesis fork** of [RCAEval](https://github.com/phamquiluan/RCAEv
 |------|----------|
 | Written thesis document | **Not in this repo** — submit/share via university / separate document store |
 | Experiment narrative & tables | `docs/` (see section 3 below) |
+| **Code ↔ thesis chapters (Ch. 5–6)** | [`docs/THESIS_CODE_REFERENCE.md`](THESIS_CODE_REFERENCE.md) |
 | Locked design & decisions | [`docs/DECISIONS.md`](DECISIONS.md) |
 | Advisor formalization (methods + stats) | [`docs/ADVISOR_GROUP_B_C.md`](ADVISOR_GROUP_B_C.md) |
 | High-level progress | [`docs/STATUS.md`](STATUS.md) |
