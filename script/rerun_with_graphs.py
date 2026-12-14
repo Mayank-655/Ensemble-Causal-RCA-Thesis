@@ -1,6 +1,6 @@
 """
 Re-run PC, DirectLiNGAM and pairwise Granger on all 645 thesis cases, this time
-SAVING THE GRAPHS, so that any ranking variant (forward, reversed, PC with edge
+SAVING THE GRAPHS, and add BARO, an anomaly-based ranker, as a fourth member, so that any ranking variant (forward, reversed, PC with edge
 directions) can be computed afterwards in seconds.
 
 Work is split into shards that can run on different machines (Colab, Kaggle,
@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-ALGOS = ("pc", "lingam", "granger")
+ALGOS = ("pc", "lingam", "granger", "baro")  # baro = anomaly-based ranker (no causal graph)
 OUTLIER_CAP_S = 1800.0  # cap old runtimes when planning (two unexplained outliers)
 
 
@@ -66,7 +66,7 @@ def old_runtime(case_id: str, algo: str) -> float:
     p = ROOT / "results" / "raw" / f"{stem}__{algo}.json"
     if p.exists():
         return min(float(json.load(open(p)).get("runtime_seconds", 60.0)), OUTLIER_CAP_S)
-    return 60.0
+    return 3.0 if algo == "baro" else 60.0
 
 
 def cmd_plan(args) -> None:
@@ -156,6 +156,21 @@ def run_job(case_id: str, algo: str, re1_root: str, re2_root: str, out_dir: str,
             model = DirectLiNGAM(); model.fit(mat)
             raw = np.asarray(model.adjacency_matrix_)
             adj = (np.abs(raw) > 0).astype(int)   # exactly as src/algorithms/lingam.py
+        elif algo == "baro":
+            # BARO-style anomaly ranking (RCAEval/e2e/baro.py): robust z-score of each metric
+            # after the injection time relative to before it; rank metrics by the maximum score.
+            from sklearn.preprocessing import RobustScaler
+            d = prepared.data
+            before = d[d["time"] < prepared.inject_time]
+            after = d[d["time"] >= prepared.inject_time]
+            scores = []
+            for col in names:
+                a = before[col].to_numpy(dtype=float).reshape(-1, 1)
+                b = after[col].to_numpy(dtype=float).reshape(-1, 1)
+                z = RobustScaler().fit(a).transform(b)[:, 0] if len(a) and len(b) else np.array([0.0])
+                scores.append(float(np.nanmax(z)) if np.isfinite(z).any() else 0.0)
+            raw = np.array(scores)
+            adj = np.zeros((0, 0), dtype=int)
         else:
             from src.algorithms.granger import _granger_adjacency
             adj = _granger_adjacency(prepared.data.drop(columns=["time"], errors="ignore"))
@@ -165,8 +180,11 @@ def run_job(case_id: str, algo: str, re1_root: str, re2_root: str, out_dir: str,
         notes = f"{algo} failed: {exc}"
     discovery_s = time.perf_counter() - t0
 
-    fwd = pagerank_ranks(adj, names)               # original thesis ranking
-    rev = pagerank_ranks(adj.T, names)             # graph reversed before PageRank
+    if algo == "baro":                             # no graph: one ranking by anomaly score
+        fwd = rev = [names[i] for i in np.argsort(-raw, kind="stable")] if not notes else list(names)
+    else:
+        fwd = pagerank_ranks(adj, names)           # original thesis ranking
+        rev = pagerank_ranks(adj.T, names)         # graph reversed before PageRank
     runtime = time.perf_counter() - t0
 
     np.savez_compressed(npath, raw=raw, adj=adj, names=np.array(names))

@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT))
 from src.algorithms.base import pagerank_ranks  # noqa: E402
 from src.preprocessing.service_level import collapse_ranks_to_services  # noqa: E402
 
-ALGOS = ("pc", "lingam", "granger")
+ALGOS = ("pc", "lingam", "granger", "baro")
 
 
 def merge(inputs, out: Path) -> None:
